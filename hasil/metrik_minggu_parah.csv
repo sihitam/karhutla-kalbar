@@ -1,0 +1,9 @@
+model,n,MAE,RMSE,coverage,lebar_rata2,pinball_10_90
+LGBM_conformal_cuaca,21,2681.206,3052.362,0.524,8181.855,850.708
+LGBM_conformal_tanpa_cuaca,21,2119.983,2638.067,0.762,11464.811,767.337
+LGBM_quantile_cuaca,21,2472.118,2911.936,0.333,2292.954,739.879
+LGBM_quantile_tanpa_cuaca,21,2078.113,2560.943,0.571,3789.881,640.391
+SARIMAX_cuaca,21,2450.881,2924.817,0.667,4836.101,551.258
+SARIMAX_tanpa_cuaca,21,2488.938,2946.355,0.524,4828.279,549.338
+naive_minggu_ini,21,2302.048,2772.446,,,
+naive_minggu_sama_tahun_lalu,21,2646.714,3093.476,,,

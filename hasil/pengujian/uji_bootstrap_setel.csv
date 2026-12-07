@@ -1,0 +1,16 @@
+model_A,model_B,ukuran,selisih_A_minus_B,ci95_bawah,ci95_atas,tanda_pasti
+SARIMAX_cuaca,naive_minggu_ini,MAE,-85.3154,-174.4276,-9.1639,True
+LGBM_conformal_cuaca,naive_minggu_ini,MAE,-76.1938,-168.8756,-9.3428,True
+LGBM_conformal_cuaca,SARIMAX_cuaca,MAE,9.1215,-39.5928,58.8405,False
+LGBM_conformal_cuaca,SARIMAX_cuaca,coverage,0.0,-0.0622,0.0574,False
+LGBM_conformal_cuaca,SARIMAX_cuaca,lebar,731.8659,-213.3577,2117.836,False
+LGBM_quantile_cuaca,LGBM_conformal_cuaca,coverage,-0.1005,-0.1914,-0.0287,True
+SARIMAX_cuaca,SARIMAX_tanpa_cuaca,MAE,-10.6674,-25.7745,1.5463,False
+SARIMAX_cuaca,SARIMAX_tanpa_cuaca,coverage,0.0287,-0.0096,0.0718,False
+SARIMAX_cuaca,SARIMAX_tanpa_cuaca,lebar,-93.231,-168.5513,-39.4186,True
+LGBM_quantile_cuaca,LGBM_quantile_tanpa_cuaca,MAE,-11.9838,-65.5691,41.2406,False
+LGBM_quantile_cuaca,LGBM_quantile_tanpa_cuaca,coverage,-0.0096,-0.0813,0.0478,False
+LGBM_quantile_cuaca,LGBM_quantile_tanpa_cuaca,lebar,-279.6073,-690.5384,39.5636,False
+LGBM_conformal_cuaca,LGBM_conformal_tanpa_cuaca,MAE,-20.7421,-62.0992,14.8261,False
+LGBM_conformal_cuaca,LGBM_conformal_tanpa_cuaca,coverage,0.0287,-0.0287,0.1053,False
+LGBM_conformal_cuaca,LGBM_conformal_tanpa_cuaca,lebar,1.3366,-763.3587,884.3712,False

@@ -1,0 +1,14 @@
+# Data mentah besar (91 MB): unduh sendiri dari NASA FIRMS, lihat README
+data/mentah_firms/
+!data/mentah_firms/.gitkeep
+*.nc
+*.parquet
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+# Rahasia
+.env
+*.key
+*credentials*

@@ -1,0 +1,158 @@
+# Rancangan: Peramalan Titik Panas Mingguan di Kalimantan Barat dengan Interval Prediksi
+
+Kelompok 5, Data Science (DS 3). Status: draf kerja, angka dari hasil awal (`hasil/`).
+Susunan mengikuti rubrik RTM3: rancangan konseptual, contoh kasus, langkah penyelesaian,
+rancangan basis data dan antarmuka, algoritma.
+
+## 1. Rancangan konseptual
+
+**Masalah.** Petugas penanggulangan kebakaran hutan dan lahan perlu tahu lebih awal kapan harus bersiaga.
+Satu angka perkiraan tidak cukup, karena jumlah titik panas berubah tajam antar minggu dan antar tahun
+(2019: 95.010 titik; 2020: 12.821 titik).
+
+**Keluaran.** Untuk setiap minggu: perkiraan jumlah titik panas minggu depan, ditambah batas bawah dan
+batas atas (rentang 80%).
+
+**Kontribusi yang direncanakan** (dari tinjauan 4 penelitian):
+1. Memeriksa seberapa sering angka sebenarnya masuk rentang (coverage), termasuk pada minggu terparah.
+2. Memasukkan hujan serta indeks El Niño (Niño 3.4) dan IOD (DMI).
+3. Membandingkan dua cara membuat rentang: quantile regression dan conformal prediction.
+
+```mermaid
+flowchart LR
+  A[NASA FIRMS<br/>titik panas harian] --> D[Siapkan data mingguan<br/>Kalbar, tipe 0]
+  B[CHIRPS v3<br/>hujan harian] --> D
+  C[NOAA PSL<br/>Nino 3.4 dan IOD bulanan] --> D
+  D --> E[Fitur 1 minggu ke depan<br/>lag, hujan, indeks berjeda]
+  E --> F1[Pembanding]
+  E --> F2[SARIMAX]
+  E --> F3[LightGBM quantile]
+  E --> F4[LightGBM conformal]
+  F1 & F2 & F3 & F4 --> G[Uji bergulir 2022-2025]
+  G --> H[(SQLite karhutla.db)]
+  H --> I[Dasbor HTML]
+```
+
+## 2. Contoh kasus (dari hasil nyata)
+
+Pada akhir minggu **28 Agustus 2023**: titik panas minggu itu 4.980, hujan 8,4 mm, Niño 3.4 sekitar 1,6.
+Pertanyaan: berapa titik panas minggu **4 September 2023**? Angka sebenarnya: **1.910**.
+
+| Cara | Perkiraan | Rentang 80% | Angka sebenarnya masuk? |
+|---|---|---|---|
+| Minggu yang sama tahun lalu | 522 | tidak ada | tidak ada rentang |
+| SARIMAX + cuaca | 1.714 | 314 sampai 9.350 | ya |
+| LightGBM quantile + cuaca | 5.768 | 1.209 sampai 6.847 | ya |
+| LightGBM conformal + cuaca | 4.281 | 432 sampai 42.326 | ya (rentang sangat lebar) |
+
+Minggu **25 September 2023** (sebenarnya 4.424) memperlihatkan perbedaannya: angka sebenarnya melampaui batas atas SARIMAX (113 sampai 3.402) dan
+quantile (871 sampai 3.441), sedangkan conformal (157 sampai 15.393) masih memuatnya,
+dengan harga rentang yang jauh lebih lebar.
+
+## 3. Langkah penyelesaian
+
+1. **Siapkan data.** Saring titik panas tipe 0 di kotak Kalbar, jumlahkan per minggu Senin-Minggu (365 minggu,
+   2019-01-07 s.d. 2025-12-29), tempelkan hujan mingguan, Niño 3.4, dan IOD.
+2. **Bangun fitur.** Pada akhir minggu t: titik panas (log) minggu t sampai t-3 dan rata-rata 4 minggu, hujan minggu t
+   serta rata-rata 4 dan 8 minggu, Niño 3.4 dan IOD berjeda 8 minggu, penanda musim (sinus dan kosinus pekan).
+3. **Latih dan uji bergulir.** Untuk tiap tahun uji (2022 sampai 2025): latih dengan semua data sebelum tahun itu,
+   uji pada tahun tersebut. Data tidak pernah diacak.
+4. **Bandingkan cara.** Pembanding, SARIMAX, LightGBM quantile, LightGBM conformal; masing-masing dengan dan tanpa cuaca.
+5. **Nilai.** MAE, RMSE, coverage, lebar rentang, pinball loss; terpisah untuk 10% minggu terparah.
+6. **Simpan dan tampilkan.** Hasil masuk SQLite, lalu dasbor HTML.
+
+## 4. Rancangan basis data (SQLite: `hasil/karhutla.db`)
+
+```mermaid
+erDiagram
+  minggu ||--o{ prediksi : "minggu_target"
+  model  ||--o{ prediksi : "model_nama"
+  model  ||--o{ metrik   : "model_nama"
+  minggu { text minggu_mulai PK
+           int titik_panas
+           int hari_kosong
+           real nino34
+           real iod_dmi
+           real hujan_mm }
+  model { text nama PK
+          text keluarga
+          int pakai_cuaca
+          text cara_rentang }
+  prediksi { int id PK
+             text model_nama FK
+             text minggu_target FK
+             int tahun_uji
+             real nilai_asli
+             real perkiraan
+             real batas_bawah
+             real batas_atas }
+  metrik { text model_nama FK
+           text cakupan
+           int tahun
+           int n
+           real mae
+           real rmse
+           real coverage
+           real lebar_rata2
+           real pinball_10_90 }
+```
+
+Definisi lengkap ada di `src/03_simpan_basis_data.py`. Kolom `cakupan` bernilai `total`, `tahun`, atau `minggu_parah`.
+
+## 5. Rancangan antarmuka (dasbor `hasil/dasbor.html`)
+
+```
++--------------------------------------------------------------+
+| Perkiraan Titik Panas Mingguan di Kalimantan Barat           |
+| [catatan keterbatasan]                                       |
++--------------------------------------------------------------+
+| Seberapa sering angka sebenarnya masuk rentang?  (batang,    |
+| garis target 80%)                                            |
++--------------------------------------------------------------+
+| Grafik perkiraan + rentang 80% vs angka sebenarnya (2 model) |
++--------------------------------------------------------------+
+| Tabel: semua minggu uji          | Tabel: 10% minggu terparah |
++--------------------------------------------------------------+
+```
+
+Pengguna: petugas dan pengambil keputusan. Bahasa sehari-hari, istilah teknis hanya di judul kolom tabel.
+
+## 6. Algoritma (ringkas)
+
+```
+untuk tahun Y dalam [2022, 2023, 2024, 2025]:
+    latih = baris dengan minggu_target < 1 Jan Y ; uji = baris pada tahun Y
+    # Cara A: LightGBM quantile
+    untuk tau dalam [0.1, 0.5, 0.9]: model_tau = LGBM(objective=quantile, alpha=tau).fit(latih)
+    rentang = [Q0.1, Q0.9] diurutkan, perkiraan = Q0.5
+    # Cara B: LightGBM + conformal
+    inti, kalibrasi = latih[:-52], latih[-52:]
+    model = LGBM(objective=l2).fit(inti)
+    sisa  = |z_kalibrasi - model(kalibrasi)|        # z = log(1 + titik panas)
+    q     = kuantil ke-ceil((n+1)*0.8)/n dari sisa
+    rentang = [model(uji) - q, model(uji) + q]
+    # SARIMAX(1,0,1) dengan peubah luar; perkiraan 1 langkah, parameter dari data latih
+    balik ke skala asli: expm1, batas bawah tidak kurang dari 0
+```
+
+## 7. Temuan awal dan keterbatasan
+
+Ringkasan (209 minggu uji, rentang 80%, lihat `hasil/metrik_total.csv`):
+
+| Model | MAE | Coverage |
+|---|---|---|
+| SARIMAX + cuaca | 343 | 83,7% |
+| LightGBM conformal + cuaca | 373 | 79,4% |
+| LightGBM quantile + cuaca | 364 | 65,6% |
+| Minggu sama tahun lalu | 540 | tidak ada |
+
+- Quantile regression **kurang dari target 80%** (66% sampai 70%), sedangkan SARIMAX dan conformal mendekati atau
+  melewati 80%. Pada 10% minggu terparah, coverage turun untuk semua cara (33% sampai 76%).
+- Pengaruh cuaca **tidak seragam**. MAE membaik dengan cuaca pada ketiga cara (SARIMAX 353 ke 343, quantile 373 ke 364,
+  conformal 387 ke 373), tetapi RMSE quantile justru memburuk (934 ke 990). Pada 10% minggu terparah, coverage dengan cuaca
+  lebih rendah untuk kedua cara LightGBM dan lebih tinggi untuk SARIMAX. Belum cukup bukti untuk menyimpulkan cuaca
+  selalu membantu.
+- Rentang conformal lebih lebar daripada SARIMAX (rata-rata 1.643 vs 1.135 titik), jadi coverage yang baik dibayar
+  dengan rentang lebih lebar.
+- Keterbatasan: wilayah berupa kotak kasar; hanya 4 tahun uji dengan satu tahun parah (2023); data latih awal hanya
+  147 minggu; parameter model belum disetel; satu kali pembagian waktu, tanpa uji signifikansi (keadaan saat rancangan ditulis; penyetelan dan uji signifikansi dilakukan kemudian, lihat `docs/pengujian.md`).

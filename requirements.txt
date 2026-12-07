@@ -1,0 +1,7 @@
+pandas>=2.0
+numpy
+statsmodels
+lightgbm
+scikit-learn
+matplotlib
+jupyter

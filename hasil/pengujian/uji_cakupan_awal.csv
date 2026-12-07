@@ -1,0 +1,7 @@
+model,n,meleset,coverage,target,p_kupiec,p_independen,p_bersyarat,meleset_beruntun
+LGBM_conformal_cuaca,209,43,0.7943,0.8,0.8362,0.3334,0.6132,11
+LGBM_conformal_tanpa_cuaca,209,34,0.8373,0.8,0.1665,0.0346,0.0412,10
+LGBM_quantile_cuaca,209,72,0.6555,0.8,0.0,0.0002,0.0,37
+LGBM_quantile_tanpa_cuaca,209,62,0.7033,0.8,0.0009,0.4828,0.0031,20
+SARIMAX_cuaca,209,34,0.8373,0.8,0.1665,0.4232,0.2787,7
+SARIMAX_tanpa_cuaca,209,40,0.8086,0.8,0.7543,0.8228,0.9286,8

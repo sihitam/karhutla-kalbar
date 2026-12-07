@@ -1,0 +1,13 @@
+model,n,MAE,RMSE,coverage,lebar_rata2,pinball_10_90,cakupan
+LGBM_conformal_cuaca,209,448.346,1257.867,0.837,2474.165,165.975,total
+LGBM_conformal_tanpa_cuaca,209,469.46,1379.568,0.813,3698.631,202.425,total
+LGBM_quantile_cuaca,209,373.31,979.752,0.617,705.64,130.934,total
+LGBM_quantile_tanpa_cuaca,209,400.544,1007.814,0.593,902.128,106.329,total
+naive_minggu_ini,209,542.56,1234.779,,,,total
+naive_minggu_sama_tahun_lalu,209,539.828,1265.072,,,,total
+LGBM_conformal_cuaca,21,2940.432,3372.388,0.619,12147.318,974.646,minggu_parah
+LGBM_conformal_tanpa_cuaca,21,2455.962,3274.492,0.905,18026.574,985.183,minggu_parah
+LGBM_quantile_cuaca,21,2474.274,2867.732,0.333,2995.976,981.318,minggu_parah
+LGBM_quantile_tanpa_cuaca,21,2508.364,2873.769,0.476,3689.511,698.798,minggu_parah
+naive_minggu_ini,21,2278.143,2619.811,,,,minggu_parah
+naive_minggu_sama_tahun_lalu,21,2646.714,3093.476,,,,minggu_parah

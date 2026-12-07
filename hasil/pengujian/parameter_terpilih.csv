@@ -1,0 +1,25 @@
+model,tahun,h,orde,num_leaves,learning_rate,n_estimators,min_child_samples
+SARIMAX_cuaca,2022,1,"(1, 0, 1)",,,,
+SARIMAX_tanpa_cuaca,2022,1,"(1, 0, 1)",,,,
+LGBM_quantile_cuaca,2022,1,,4.0,0.03,300.0,5.0
+LGBM_quantile_tanpa_cuaca,2022,1,,4.0,0.05,150.0,10.0
+LGBM_conformal_cuaca,2022,1,,4.0,0.02,600.0,20.0
+LGBM_conformal_tanpa_cuaca,2022,1,,8.0,0.05,150.0,10.0
+SARIMAX_cuaca,2023,1,"(1, 0, 1)",,,,
+SARIMAX_tanpa_cuaca,2023,1,"(1, 0, 1)",,,,
+LGBM_quantile_cuaca,2023,1,,8.0,0.03,300.0,10.0
+LGBM_quantile_tanpa_cuaca,2023,1,,4.0,0.05,150.0,10.0
+LGBM_conformal_cuaca,2023,1,,4.0,0.05,150.0,20.0
+LGBM_conformal_tanpa_cuaca,2023,1,,4.0,0.03,300.0,20.0
+SARIMAX_cuaca,2024,1,"(1, 0, 1)",,,,
+SARIMAX_tanpa_cuaca,2024,1,"(1, 0, 1)",,,,
+LGBM_quantile_cuaca,2024,1,,4.0,0.02,600.0,20.0
+LGBM_quantile_tanpa_cuaca,2024,1,,8.0,0.03,300.0,10.0
+LGBM_conformal_cuaca,2024,1,,16.0,0.05,150.0,5.0
+LGBM_conformal_tanpa_cuaca,2024,1,,8.0,0.02,600.0,10.0
+SARIMAX_cuaca,2025,1,"(1, 0, 1)",,,,
+SARIMAX_tanpa_cuaca,2025,1,"(1, 0, 1)",,,,
+LGBM_quantile_cuaca,2025,1,,4.0,0.05,150.0,20.0
+LGBM_quantile_tanpa_cuaca,2025,1,,4.0,0.05,150.0,5.0
+LGBM_conformal_cuaca,2025,1,,4.0,0.05,150.0,20.0
+LGBM_conformal_tanpa_cuaca,2025,1,,4.0,0.05,150.0,10.0

@@ -1,0 +1,7 @@
+model,n,MAE,RMSE,coverage,lebar_rata2,pinball_10_90,cakupan
+LGBM_conformal_cuaca,209,372.981,999.377,0.909,2778.864,98.814,total
+LGBM_quantile_cuaca,209,364.33,990.45,0.77,727.952,76.707,total
+SARIMAX_cuaca,209,342.551,952.486,0.923,1860.016,65.924,total
+LGBM_conformal_cuaca,21,2681.206,3052.362,0.762,13327.63,589.205,minggu_parah
+LGBM_quantile_cuaca,21,2472.118,2911.936,0.333,2758.859,598.835,minggu_parah
+SARIMAX_cuaca,21,2450.881,2924.817,0.81,7936.692,379.966,minggu_parah
