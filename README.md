@@ -57,9 +57,15 @@ Penjelasan dan batasannya ada di `docs/rancangan.md` bagian 7.
 
 ## Menjalankan notebook di Google Colab
 
-1. Setelah repositori ada di GitHub, buka [notebook 01](https://colab.research.google.com/github/sihitam/karhutla-kalbar/blob/main/notebooks/01_data_dan_eksplorasi.ipynb), [02](https://colab.research.google.com/github/sihitam/karhutla-kalbar/blob/main/notebooks/02_model_dan_perkiraan.ipynb), atau [03](https://colab.research.google.com/github/sihitam/karhutla-kalbar/blob/main/notebooks/03_pengujian.ipynb).
+| Notebook | Colab |
+|---|---|
+| 01 Data dan eksplorasi | [![Buka di Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sihitam/karhutla-kalbar/blob/main/notebooks/01_data_dan_eksplorasi.ipynb) |
+| 02 Model dan perkiraan | [![Buka di Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sihitam/karhutla-kalbar/blob/main/notebooks/02_model_dan_perkiraan.ipynb) |
+| 03 Pengujian | [![Buka di Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sihitam/karhutla-kalbar/blob/main/notebooks/03_pengujian.ipynb) |
+
+1. Klik tombol di tabel di atas (repositori harus publik).
 2. Jalankan sel pertama. Colab memasang paket yang kurang lalu mengambil data dan skrip dari repositori ini (`REPO_URL` di sel itu; kosongkan bila ingin memakai salinan lain).
-3. Jalankan sel berikutnya. Notebook 02 butuh sekitar satu menit. Repositori harus publik, atau gunakan token bila privat.
+3. Jalankan sel berikutnya. Notebook 02 butuh sekitar satu menit. Bila repositori privat, Colab perlu token.
 
 ## Hasil pengujian (ringkas, rincian di `docs/pengujian.md`)
 - Setelah penyetelan, LightGBM conformal + cuaca (MAE 352, masuk rentang 83,7%) tidak berbeda nyata dari SARIMAX + cuaca (MAE 343, 83,7%).
