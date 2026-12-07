@@ -57,8 +57,8 @@ Penjelasan dan batasannya ada di `docs/rancangan.md` bagian 7.
 
 ## Menjalankan notebook di Google Colab
 
-1. Setelah repositori ada di GitHub, buka `https://colab.research.google.com/github/<akun>/<repo>/blob/main/notebooks/01_data_dan_eksplorasi.ipynb` (ganti `<akun>` dan `<repo>`).
-2. Jalankan sel pertama. Colab memasang paket yang kurang lalu meminta URL repositori (berakhiran `.git`) untuk mengambil data dan skrip. Atau isi `REPO_URL` di sel itu sekali saja.
+1. Setelah repositori ada di GitHub, buka [notebook 01](https://colab.research.google.com/github/sihitam/karhutla-kalbar/blob/main/notebooks/01_data_dan_eksplorasi.ipynb), [02](https://colab.research.google.com/github/sihitam/karhutla-kalbar/blob/main/notebooks/02_model_dan_perkiraan.ipynb), atau [03](https://colab.research.google.com/github/sihitam/karhutla-kalbar/blob/main/notebooks/03_pengujian.ipynb).
+2. Jalankan sel pertama. Colab memasang paket yang kurang lalu mengambil data dan skrip dari repositori ini (`REPO_URL` di sel itu; kosongkan bila ingin memakai salinan lain).
 3. Jalankan sel berikutnya. Notebook 02 butuh sekitar satu menit. Repositori harus publik, atau gunakan token bila privat.
 
 ## Hasil pengujian (ringkas, rincian di `docs/pengujian.md`)
