@@ -1,0 +1,18 @@
+{
+ "waktu_jalan": "2026-12-15T01:14:10",
+ "data_firms_lengkap_sampai": "2026-01-04",
+ "data_baru": "masukan.csv",
+ "sha256_data_baru": "be2ae24164f7dcd2d3f2d5421324c4617a20665ba47c829bdb2d21fc6563e5c1",
+ "sha256_manifes_beku": "22c5a6f8b4b07ea0046664a72e5263ae6c67f9a157886ab53ec5c88d5cdecdbf",
+ "minggu_uji": 52,
+ "minggu_model_utama": 52,
+ "minggu_cadangan": 0,
+ "versi": {
+  "pandas": "3.1.2",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0",
+  "lightgbm": "4.7.0",
+  "scikit-learn": "1.10.0"
+ }
+}

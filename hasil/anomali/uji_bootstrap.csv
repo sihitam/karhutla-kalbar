@@ -1,0 +1,7 @@
+model_A,model_B,ukuran,selisih_A_minus_B,ci95_bawah,ci95_atas,tanda_pasti
+SARIMAX_anomali,SARIMAX_cuaca,MAE,3.792,-3.7564,11.5646,False
+SARIMAX_anomali,SARIMAX_cuaca,coverage,0.0096,-0.0192,0.0337,False
+SARIMAX_anomali,SARIMAX_cuaca,lebar,24.196,-22.0439,83.7402,False
+LGBM_conformal_anomali,LGBM_conformal_cuaca,MAE,14.0001,-10.8667,45.2489,False
+LGBM_conformal_anomali,LGBM_conformal_cuaca,coverage,-0.0192,-0.0721,0.0242,False
+LGBM_conformal_anomali,LGBM_conformal_cuaca,lebar,37.2383,-274.3141,404.9883,False

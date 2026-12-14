@@ -1,0 +1,198 @@
+{
+ "data_latih": {
+  "minggu_target_awal": "2019-03-11",
+  "minggu_target_akhir": "2025-12-22",
+  "baris_fitur": 355,
+  "baris_tabel": 364
+ },
+ "alpha": 0.2,
+ "anomali_hujan": false,
+ "sarimax_utama": {
+  "order": [
+   1,
+   0,
+   1
+  ],
+  "fitur": [
+   "musim_sin",
+   "musim_cos",
+   "hujan_t",
+   "hujan_rata4",
+   "hujan_rata8",
+   "nino_jeda8",
+   "iod_jeda8"
+  ],
+  "rata": [
+   -0.016201239481475564,
+   -0.021652515777961606,
+   71.9905633802817,
+   71.97076760563381,
+   72.07742253521127,
+   -0.013521126760563362,
+   0.16070985915492958
+  ],
+  "sb": [
+   0.7100810439239265,
+   0.7056035660090869,
+   29.425478337453086,
+   20.68021520633779,
+   17.95832906572784,
+   0.7957899436656666,
+   0.3696727867355196
+  ],
+  "nama_koefisien": [
+   "intercept",
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6",
+   "x7",
+   "ar.L1",
+   "ma.L1",
+   "sigma2"
+  ],
+  "koefisien": [
+   1.2483907902593028,
+   -0.876663056013184,
+   -0.6855202593706081,
+   -0.22604933893517098,
+   0.8358966615698071,
+   -0.8352429811308885,
+   -0.28671002048160527,
+   0.35364073351219855,
+   0.7084975677163291,
+   -0.24381505107536952,
+   1.5337121738537236
+  ],
+  "konvergen": true,
+  "aic": 1174.810881560746
+ },
+ "sarimax_cadangan": {
+  "order": [
+   1,
+   0,
+   1
+  ],
+  "fitur": [
+   "musim_sin",
+   "musim_cos"
+  ],
+  "rata": [
+   -0.016201239481475564,
+   -0.021652515777961606
+  ],
+  "sb": [
+   0.7100810439239265,
+   0.7056035660090869
+  ],
+  "nama_koefisien": [
+   "intercept",
+   "x1",
+   "x2",
+   "ar.L1",
+   "ma.L1",
+   "sigma2"
+  ],
+  "koefisien": [
+   1.5561215357497087,
+   -1.0138079025009636,
+   -0.7369804300487418,
+   0.6375948913674925,
+   -0.08548199093421747,
+   1.6623127749906206
+  ],
+  "konvergen": true,
+  "aic": 1193.1685710149459
+ },
+ "aic_orde_cuaca": {
+  "(1, 0, 0)": 1185.589,
+  "(1, 0, 1)": 1174.811,
+  "(2, 0, 0)": 1176.601,
+  "(2, 0, 1)": 1176.315,
+  "(0, 0, 1)": 1197.745
+ },
+ "lgbm_conformal": {
+  "cuaca": {
+   "fitur": [
+    "z_t",
+    "z_t1",
+    "z_t2",
+    "z_t3",
+    "z_rata4",
+    "musim_sin",
+    "musim_cos",
+    "hujan_t",
+    "hujan_rata4",
+    "hujan_rata8",
+    "nino_jeda8",
+    "iod_jeda8"
+   ],
+   "param": {
+    "n_estimators": 300,
+    "learning_rate": 0.03,
+    "num_leaves": 4,
+    "min_child_samples": 20,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "random_state": 42,
+    "verbose": -1
+   },
+   "dipilih": {
+    "num_leaves": 4,
+    "learning_rate": 0.03,
+    "n_estimators": 300,
+    "min_child_samples": 20
+   },
+   "skor_validasi": 1.04213799011713,
+   "q_log": 1.4358234583392688,
+   "berkas": "lgbm_conformal_cuaca.txt"
+  },
+  "tanpa_cuaca": {
+   "fitur": [
+    "z_t",
+    "z_t1",
+    "z_t2",
+    "z_t3",
+    "z_rata4",
+    "musim_sin",
+    "musim_cos"
+   ],
+   "param": {
+    "n_estimators": 300,
+    "learning_rate": 0.03,
+    "num_leaves": 4,
+    "min_child_samples": 5,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "random_state": 42,
+    "verbose": -1
+   },
+   "dipilih": {
+    "num_leaves": 4,
+    "learning_rate": 0.03,
+    "n_estimators": 300,
+    "min_child_samples": 5
+   },
+   "skor_validasi": 1.2082334103251302,
+   "q_log": 1.4449520804195677,
+   "berkas": "lgbm_conformal_tanpa_cuaca.txt"
+  }
+ },
+ "ambang_siaga": {
+  "p75": 241.75,
+  "p90": 1346.5999999999972
+ },
+ "versi": {
+  "python": "3.14.4",
+  "pandas": "3.1.2",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0",
+  "lightgbm": "4.7.0",
+  "scikit-learn": "1.10.0"
+ }
+}

@@ -1,0 +1,4 @@
+ukuran,terpenuhi,nilai
+"cakupan: Kupiec p >= 0,05 (daya uji lemah, lolos bukan bukti cakupan 80%)",True,44 dari 52 minggu (84.6%); lebar rata-rata 979; p = 0.390
+MAE lebih kecil daripada naive_minggu_ini,True,370.3 vs 529.4
+MAE lebih kecil daripada LGBM_conformal_beku,False,370.3 vs 340.1

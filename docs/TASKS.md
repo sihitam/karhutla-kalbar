@@ -3,6 +3,7 @@
 Kerjakan berurutan. Tanda [x] hanya setelah hasilnya ditunjukkan.
 
 ## [ ] T1 Kunci model (16 Des 2026)
+Status 15 Des 2026: dikerjakan dan ditinjau, **menunggu commit dan push pemilik**. Anomali tidak dipakai. Hasil: `docs/pembekuan_model.md`.
 - Uji anomali hujan sebagai fitur (skrip baru, hasil lama tidak ditimpa). Klimatologi hanya dari data latih, uji bergulir 2022-2025.
 - Aturan, ditetapkan sebelum dijalankan: pakai anomali hanya jika MAE turun, 95% CI bootstrap blok selisihnya tidak memuat nol, dan cakupan tidak di bawah 78%. Selain itu tanpa anomali.
 - Data latih beku: minggu target sampai 2025-12-22. Minggu 2025-12-29 belum lengkap, masuk periode uji 2026.

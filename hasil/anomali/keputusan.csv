@@ -1,0 +1,5 @@
+syarat,terpenuhi
+MAE turun,False
+CI 95% tidak memuat nol,False
+cakupan >= 78%,True
+KEPUTUSAN: pakai anomali,False

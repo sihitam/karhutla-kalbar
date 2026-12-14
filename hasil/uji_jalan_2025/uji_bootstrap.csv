@@ -1,0 +1,5 @@
+model_A,model_B,ukuran,selisih_A_minus_B,ci95_bawah,ci95_atas,tanda_pasti
+SARIMAX_beku,naive_minggu_ini,MAE,-159.0377,-439.182,-4.0119,True
+SARIMAX_beku,LGBM_conformal_beku,MAE,30.2664,-16.9112,103.0283,False
+SARIMAX_beku,LGBM_conformal_beku,coverage,-0.0577,-0.1543,0.0,False
+SARIMAX_beku,LGBM_conformal_beku,lebar,88.5894,-133.2936,400.8716,False

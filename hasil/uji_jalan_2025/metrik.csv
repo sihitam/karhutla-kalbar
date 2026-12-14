@@ -1,0 +1,13 @@
+bagian,model,n,MAE,RMSE,coverage,lebar_rata2,pinball_10_90,minggu_masuk_rentang
+semua,LGBM_conformal_beku,52,340.081,1012.29,0.904,890.86,84.803,47.0
+semua,SARIMAX_beku,52,370.347,1035.75,0.846,979.45,109.387,44.0
+semua,SARIMAX_cadangan_semua_minggu,52,381.609,1039.13,0.827,1115.759,103.856,43.0
+semua,naive_minggu_ini,52,529.385,1380.749,,,,
+model_utama,LGBM_conformal_beku,52,340.081,1012.29,0.904,890.86,84.803,47.0
+model_utama,SARIMAX_beku,52,370.347,1035.75,0.846,979.45,109.387,44.0
+model_utama,SARIMAX_cadangan_semua_minggu,52,381.609,1039.13,0.827,1115.759,103.856,43.0
+model_utama,naive_minggu_ini,52,529.385,1380.749,,,,
+minggu_parah,LGBM_conformal_beku,4,3202.259,3588.449,0.5,4018.276,719.014,2.0
+minggu_parah,SARIMAX_beku,4,3191.116,3578.032,0.5,3042.987,912.489,2.0
+minggu_parah,SARIMAX_cadangan_semua_minggu,4,3202.515,3579.181,0.25,3235.677,762.697,1.0
+minggu_parah,naive_minggu_ini,4,2748.25,3310.387,,,,

@@ -1,0 +1,4 @@
+model,n,meleset,coverage,target,p_kupiec,p_independen,p_bersyarat,meleset_beruntun
+LGBM_conformal_beku,52,5,0.9038,0.8,0.0417,0.3533,0.0817,0
+SARIMAX_beku,52,8,0.8462,0.8,0.3903,0.3468,0.4442,2
+SARIMAX_cadangan_semua_minggu,52,9,0.8269,0.8,0.6212,0.6664,0.8066,1

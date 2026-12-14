@@ -1,0 +1,7 @@
+model,n,MAE,RMSE,coverage,lebar_rata2,pinball_10_90
+LGBM_conformal_anomali,208,367.319,958.963,0.822,1912.308,139.302
+LGBM_conformal_cuaca,208,353.319,951.809,0.841,1875.07,132.652
+SARIMAX_anomali,208,347.941,953.397,0.851,1163.834,93.452
+SARIMAX_cuaca,208,344.149,954.787,0.841,1139.638,91.666
+naive_minggu_ini,208,429.87,1095.641,,,
+naive_minggu_sama_tahun_lalu,208,542.298,1268.108,,,

@@ -29,6 +29,10 @@ tidak diperlukan untuk menjalankan model. Untuk membuat tabel itu dari nol, liha
 | `src/04_buat_dasbor.py` | Buat `hasil/dasbor.html` |
 | `src/tuning.py` | Penyetelan parameter (hanya dari data latih) |
 | `src/05_pengujian.py` | Pengujian lanjutan, keluaran di `hasil/pengujian/` |
+| `docs/pembekuan_model.md` | Model beku untuk uji 2026: aturan, parameter, ambang, sha256 |
+| `src/06_uji_anomali.py` | Uji anomali hujan sebagai fitur, keluaran di `hasil/anomali/` |
+| `src/beku.py`, `src/07_bekukan_model.py` | Membekukan model ke `hasil/beku/` |
+| `src/08_uji_beku.py` | Uji 2026 dengan model beku, tanpa melatih ulang (pustaka: `requirements_beku.txt`) |
 | `src/01_bangun_tabel_mingguan.py` | Bangun tabel mingguan dari data mentah |
 | `notebooks/01_data_dan_eksplorasi.ipynb` | Melihat data: deret, musiman, hubungan dengan hujan, Niño, IOD |
 | `notebooks/02_model_dan_perkiraan.ipynb` | Menjalankan model, metrik, grafik perkiraan 2023 |
