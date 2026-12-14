@@ -2,8 +2,8 @@
 
 Kerjakan berurutan. Tanda [x] hanya setelah hasilnya ditunjukkan.
 
-## [ ] T1 Kunci model (16 Des 2026)
-Status 15 Des 2026: dikerjakan dan ditinjau, **menunggu commit dan push pemilik**. Anomali tidak dipakai. Hasil: `docs/pembekuan_model.md`.
+## [x] T1 Kunci model (16 Des 2026)
+Status 15 Des 2026: selesai, sudah di-commit dan di-push pemilik (`2cff2f3`). Anomali tidak dipakai. Hasil: `docs/pembekuan_model.md`.
 - Uji anomali hujan sebagai fitur (skrip baru, hasil lama tidak ditimpa). Klimatologi hanya dari data latih, uji bergulir 2022-2025.
 - Aturan, ditetapkan sebelum dijalankan: pakai anomali hanya jika MAE turun, 95% CI bootstrap blok selisihnya tidak memuat nol, dan cakupan tidak di bawah 78%. Selain itu tanpa anomali.
 - Data latih beku: minggu target sampai 2025-12-22. Minggu 2025-12-29 belum lengkap, masuk periode uji 2026.
@@ -16,8 +16,15 @@ Status 15 Des 2026: dikerjakan dan ditinjau, **menunggu commit dan push pemilik*
 - Tinjau dengan peninjau. Pemilik commit dan push sebelum data 2026 diunduh.
 
 ## [ ] T2 Prototipe web (21 Des 2026)
-- Tiga halaman: Minggu depan, Riwayat, Cara kerja. TypeScript, data dari berkas JSON.
-- minggu_mulai dan minggu_target sebagai Unix timestamp (UTC).
+Status 15 Des 2026: `specs/T2.md` disetujui, dikerjakan, dan ditinjau. **Menunggu pemeriksaan, commit, push, dan deploy pemilik.** Diubah pemilik: Streamlit, bukan TypeScript.
+- Satu aplikasi Streamlit (`web/app.py`), tiga halaman: Minggu depan, Riwayat, Cara kerja.
+- Membaca dari hasil/. Tidak melatih atau menyetel model.
+- Berkas yang tercantum di `hasil/beku/sha256.csv` tidak diubah.
+- minggu_mulai dan minggu_target disimpan sebagai Unix timestamp (UTC), ditampilkan sebagai tanggal biasa.
+- Tampilkan model yang dipakai (utama atau cadangan).
+- Cara kerja menampilkan alur dari pengumpulan data sampai evaluasi, termasuk kelemahan pada minggu parah.
+- Siap untuk Streamlit Community Cloud; cara menjalankan ditulis di README. Deploy dilakukan pemilik.
+- Perbarui bagian antarmuka dan basis data (ERD) di `docs/rancangan.md`.
 
 ## [ ] T3 Data 2026 dan uji (27 Des 2026)
 - Pemilik mengunduh FIRMS (perlu akun). Lengkapi minggu 2025-12-29.

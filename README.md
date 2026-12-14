@@ -16,6 +16,34 @@ python src/run_all.py --pengujian    # ditambah pengujian lanjutan (sekitar 1 me
 Lalu buka `hasil/dasbor.html` di browser. Tabel `data/tabel_mingguan.csv` sudah tersedia, jadi data mentah
 tidak diperlukan untuk menjalankan model. Untuk membuat tabel itu dari nol, lihat bagian "Data".
 
+## Aplikasi web
+
+Tiga halaman: **Minggu depan** (perkiraan, rentang 80%, tingkat siaga, model yang dipakai), **Riwayat**, dan **Cara kerja**.
+Aplikasi hanya membaca `hasil/web/aplikasi.db`; tidak melatih atau menjalankan model.
+
+Menjalankan di komputer sendiri:
+```
+pip install -r web/requirements.txt
+streamlit run web/app.py
+```
+Lalu buka http://localhost:8501.
+
+Memperbarui datanya (hanya bila hasil model berubah, misalnya setelah uji 2026):
+```
+pip install -r requirements_beku.txt
+python src/09_siapkan_data_web.py
+```
+Skrip ini memakai model beku tanpa melatih ulang dan berhenti bila sha256 berkas beku berbeda. Commit `hasil/web/aplikasi.db` sesudahnya.
+
+Deploy ke Streamlit Community Cloud:
+1. Pastikan `web/` dan `hasil/web/aplikasi.db` sudah ada di GitHub.
+2. Masuk ke https://share.streamlit.io dengan akun GitHub, lalu pilih **Create app**.
+3. Isi repositori `sihitam/karhutla-kalbar`, branch `main`, dan berkas utama `web/app.py`.
+4. Di **Advanced settings**, pilih Python 3.14 bila tersedia (versi yang diuji). Tidak ada kunci atau kata sandi yang perlu diisi.
+5. Pilih **Deploy**. Server memasang `web/requirements.txt`, bukan `requirements.txt` di akar.
+
+Sampai data 2026 masuk, halaman Minggu depan menampilkan minggu setelah data terakhir, yaitu 29 Des 2025 – 4 Jan 2026.
+
 ## Struktur
 | Lokasi | Isi |
 |---|---|
@@ -33,6 +61,8 @@ tidak diperlukan untuk menjalankan model. Untuk membuat tabel itu dari nol, liha
 | `src/06_uji_anomali.py` | Uji anomali hujan sebagai fitur, keluaran di `hasil/anomali/` |
 | `src/beku.py`, `src/07_bekukan_model.py` | Membekukan model ke `hasil/beku/` |
 | `src/08_uji_beku.py` | Uji 2026 dengan model beku, tanpa melatih ulang (pustaka: `requirements_beku.txt`) |
+| `src/09_siapkan_data_web.py` | Data aplikasi web dari model beku, keluaran `hasil/web/aplikasi.db` |
+| `web/app.py`, `web/requirements.txt` | Aplikasi web (Streamlit) dan pustakanya |
 | `src/01_bangun_tabel_mingguan.py` | Bangun tabel mingguan dari data mentah |
 | `notebooks/01_data_dan_eksplorasi.ipynb` | Melihat data: deret, musiman, hubungan dengan hujan, Niño, IOD |
 | `notebooks/02_model_dan_perkiraan.ipynb` | Menjalankan model, metrik, grafik perkiraan 2023 |

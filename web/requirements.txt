@@ -1,0 +1,4 @@
+# Hanya untuk web/app.py (Streamlit Community Cloud memakai berkas ini, bukan requirements.txt di akar).
+streamlit==1.68.0
+pandas==3.1.2
+altair==6.4.0

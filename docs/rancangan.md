@@ -31,6 +31,10 @@ flowchart LR
   F1 & F2 & F3 & F4 --> G[Uji bergulir 2022-2025]
   G --> H[(SQLite karhutla.db)]
   H --> I[Dasbor HTML]
+  D --> J[Model beku<br/>SARIMAX utama dan cadangan]
+  J --> K[(SQLite aplikasi.db)]
+  G --> K
+  K --> L[Aplikasi web Streamlit]
 ```
 
 ## 2. Contoh kasus (dari hasil nyata)
@@ -59,9 +63,60 @@ dengan harga rentang yang jauh lebih lebar.
    uji pada tahun tersebut. Data tidak pernah diacak.
 4. **Bandingkan cara.** Pembanding, SARIMAX, LightGBM quantile, LightGBM conformal; masing-masing dengan dan tanpa cuaca.
 5. **Nilai.** MAE, RMSE, coverage, lebar rentang, pinball loss; terpisah untuk 10% minggu terparah.
-6. **Simpan dan tampilkan.** Hasil masuk SQLite, lalu dasbor HTML.
+6. **Simpan dan tampilkan.** Hasil uji masuk SQLite dan dasbor HTML. Perkiraan model beku dan riwayatnya masuk `aplikasi.db`, lalu aplikasi web.
 
-## 4. Rancangan basis data (SQLite: `hasil/karhutla.db`)
+## 4. Rancangan basis data
+
+### 4.1 Aplikasi web (SQLite: `hasil/web/aplikasi.db`)
+
+```mermaid
+erDiagram
+  minggu    |o--o{ perkiraan : "minggu_mulai = minggu_target"
+  perkiraan }o--o{ metrik    : "jenis = periode, model"
+  minggu { int minggu_mulai PK "Unix timestamp, UTC"
+           int titik_panas
+           int hari_kosong
+           real hujan_mm
+           real nino34
+           real iod_dmi
+           int tanpa_type }
+  perkiraan { text jenis PK
+              text model PK
+              int minggu_target PK "Unix timestamp, UTC"
+              text model_dipakai
+              real perkiraan
+              real batas_bawah
+              real batas_atas
+              text siaga_perkiraan
+              text siaga_batas_atas
+              real nilai_asli
+              text siaga_aktual
+              int minggu_parah }
+  metrik { text periode PK
+           text bagian PK
+           text model PK
+           int n
+           real mae
+           real cakupan
+           int minggu_masuk_rentang
+           real lebar_rata2 }
+  info { text kunci PK
+         text nilai }
+```
+
+Definisi lengkap ada di `src/09_siapkan_data_web.py`.
+
+- **Waktu.** `minggu_mulai` dan `minggu_target` adalah detik Unix pada Senin 00.00 UTC, misalnya 1766966400 = 29 Des 2025.
+  Aplikasi menampilkannya sebagai tanggal biasa, selalu dalam UTC.
+- **`jenis`:** `minggu_depan` (satu baris, `nilai_asli` kosong), `uji_2022_2025`, dan `uji_2026` (terisi setelah T3).
+- **`model_dipakai`:** `utama` atau `cadangan`; kosong untuk model pembanding.
+- **Hubungan antar tabel** tidak dipasang sebagai kunci asing, karena minggu yang diperkirakan belum punya baris di `minggu`.
+- **`metrik`** merangkum banyak baris `perkiraan`; `bagian` bernilai `semua` atau `minggu_parah`.
+- **`info`** berdiri sendiri: ambang siaga, minggu data terakhir, data cuaca yang kosong, sha256 manifes model beku, dan waktu dibuat.
+
+### 4.2 Hasil uji awal (SQLite: `hasil/karhutla.db`)
+
+Dipakai `hasil/dasbor.html`, tidak dibaca aplikasi web. Tanggal di sini masih berupa teks.
 
 ```mermaid
 erDiagram
@@ -99,23 +154,49 @@ erDiagram
 
 Definisi lengkap ada di `src/03_simpan_basis_data.py`. Kolom `cakupan` bernilai `total`, `tahun`, atau `minggu_parah`.
 
-## 5. Rancangan antarmuka (dasbor `hasil/dasbor.html`)
+## 5. Rancangan antarmuka (aplikasi web `web/app.py`)
+
+Tiga halaman dengan menu di atas (di HP menjadi menu samping).
 
 ```
 +--------------------------------------------------------------+
-| Perkiraan Titik Panas Mingguan di Kalimantan Barat           |
-| [catatan keterbatasan]                                       |
+| [Minggu depan]  Riwayat  Cara kerja                          |
 +--------------------------------------------------------------+
-| Seberapa sering angka sebenarnya masuk rentang?  (batang,    |
-| garis target 80%)                                            |
+| Perkiraan minggu depan (judul berubah bila sudah lewat)      |
+| 29 Des 2025 – 4 Jan 2026        data terakhir 28 Des 2025    |
+| [peringatan bila minggu itu sudah lewat]                     |
+| [Tingkat siaga]  [Perkiraan titik panas]  [Rentang 80%]      |
+| Tingkat siaga pada batas atas rentang                        |
+| Model yang dipakai: Utama (dengan cuaca) / Cadangan          |
+| Grafik 12 minggu terakhir + perkiraan dan rentangnya         |
+| > Lihat sebagai tabel                                        |
+| Catatan ambang siaga dan wilayah                             |
 +--------------------------------------------------------------+
-| Grafik perkiraan + rentang 80% vs angka sebenarnya (2 model) |
+
 +--------------------------------------------------------------+
-| Tabel: semua minggu uji          | Tabel: 10% minggu terparah |
+|  Minggu depan  [Riwayat]  Cara kerja                         |
++--------------------------------------------------------------+
+| Tahun [v]   Minggu [v]          keterangan periode uji       |
+| [Angka asli]  [Perkiraan]  [Rentang 80%]                     |
+| Masuk rentang atau tidak, tingkat siaga, model yang dipakai, |
+| pembanding, tanda bila ada hari tanpa data satelit           |
+| Grafik satu tahun, garis putus-putus = minggu yang dipilih   |
+| > Lihat sebagai tabel                                        |
++--------------------------------------------------------------+
+
++--------------------------------------------------------------+
+|  Minggu depan  Riwayat  [Cara kerja]                         |
++--------------------------------------------------------------+
+| Diagram alur: pengumpulan data sampai evaluasi               |
+| Model utama, cadangan, dan tingkat siaga                     |
+| Evaluasi: tabel MAE, masuk rentang, lebar rentang            |
+| Kelemahan pada minggu parah: tabel dan ketepatan siaga       |
+| Keterbatasan lain, sumber data                               |
 +--------------------------------------------------------------+
 ```
 
-Pengguna: petugas dan pengambil keputusan. Bahasa sehari-hari, istilah teknis hanya di judul kolom tabel.
+Pengguna: petugas dan pengambil keputusan. Bahasa sehari-hari; istilah teknis hanya di halaman Cara kerja.
+Dasbor lama `hasil/dasbor.html` tetap ada sebagai ringkasan uji awal (209 minggu).
 
 ## 6. Algoritma (ringkas)
 
