@@ -160,3 +160,17 @@ sha256 dihitung setelah akhir baris disamakan ke LF. Daftar ini tersimpan di `ha
 | `hasil/beku/lgbm_conformal_tanpa_cuaca.txt` | `09c37ef761da8662edeb220c6ba37ac44aa8c0160123b63eeb6b72e66d42f2f4` |
 | `hasil/beku/model_beku.json` | `502f177b7b0cc994767e47768e38381fc7c0d07da8b3a091995fbb8c10847109` |
 | `hasil/beku/sha256.csv` | `62f55978bd97e1b4349b7e6010d796768e3fe0c98ca97c14f6b8abd6d149db2f` |
+
+## 9. Perubahan jadwal uji 2026 (keputusan pemilik, 15 Des 2026, sebelum data diunduh)
+
+Ditulis sebelum satu pun data 2026 diunduh. Rincian: `specs/T3.md`. Aturan di bagian 1 sampai 6 tidak berubah.
+
+- **Semua data diambil 15 Des 2026**, satu kali: FIRMS, CHIRPS v3, Niño 3.4, IOD.
+- **Periode uji 50 minggu:** minggu target 2025-12-29 sampai 2026-12-07 (minggu yang berakhir Minggu 13 Des 2026).
+  Skrip 08 dijalankan dengan `--data-sampai 2026-12-13`. Rencana sebelumnya 51 minggu.
+- **Data tidak ditambah setelah hasil terlihat.** CHIRPS yang terbit sesudah 15 Des, FIRMS sesudah 13 Des, dan indeks bulan berikutnya tidak dimasukkan.
+- **CHIRPS v3 DAILY_RNL tersedia sampai 2026-10-31** (katalog Earth Engine dan server CHC, diperiksa 15 Des 2026; produk final terbit sekali sebulan,
+  biasanya pekan ketiga bulan berikutnya). Hujan dipotong di tanggal itu. Minggu tanpa hujan lengkap memakai **model cadangan**, sesuai bagian 1:
+  minggu target 2026-11-02 sampai 2026-12-07 (6 minggu), ditambah minggu yang indeksnya belum terbit. Jumlah pastinya dicatat setelah unduh.
+  Ini menjawab `[VERIFIKASI]` jadwal terbit CHIRPS di bagian 7.
+- **Batas uji Kupiec untuk 50 minggu:** lolos bila 35 sampai 45 minggu masuk rentang (70% sampai 90%). Menggantikan angka 51 minggu di bagian 2; daya ujinya tetap lemah.
