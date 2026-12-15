@@ -33,5 +33,14 @@ Status 15 Des 2026: data diunduh dan di-commit (`a1a355e`), uji dijalankan sekal
 - Pantau cakupan beberapa minggu terakhir. Hanya dipantau, tidak dikalibrasi ulang.
 - Tinjau dengan peninjau.
 
-## [ ] T4 Angka dan gambar untuk laporan (28 Des 2026)
+## [ ] T4 Penyempurnaan aplikasi (15 Des 2026)
+Status 15 Des 2026: `specs/T4.md` disetujui (K1–K7), dikerjakan, diperiksa (bagian 10), ditinjau `peninjau` (bagian 11). Bunyi catatan cadangan diputuskan pemilik. **Menunggu pemeriksaan, commit, dan push pemilik.**
+- Halaman Evaluasi 2026: ukuran berhasil (status, nilai, selisih, CI 95%) dan ringkasan metrik per model.
+- Riwayat: perbandingan SARIMAX, LightGBM conformal, dan "sama dengan minggu ini"; penanda minggu parah.
+- Minggu depan: batas penggunaan (minggu parah, model cadangan, bukan peringatan resmi), angka dari `aplikasi.db`.
+- Tombol unduh CSV untuk perkiraan dan riwayat per tahun.
+- Model beku dan `hasil/uji_2026/` tidak diubah; data baru hanya lewat `src/09_siapkan_data_web.py`.
+
+## [ ] T5 Angka dan gambar untuk laporan (28 Des 2026)
+Semula T4, digeser 15 Des 2026 (keputusan K1 `specs/T4.md`).
 - Tabel metrik, grafik, diagram alur, semuanya dibuat dari hasil/. Teks laporan ditulis pemilik.

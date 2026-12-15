@@ -49,7 +49,9 @@ CREATE TABLE pantau_cakupan (
   masuk INTEGER NOT NULL, meleset_atas INTEGER NOT NULL, meleset_bawah INTEGER NOT NULL,
   masuk_8_terakhir INTEGER, cakupan_8_terakhir REAL);
 CREATE TABLE ukuran_berhasil (ukuran TEXT PRIMARY KEY, terpenuhi INTEGER NOT NULL, nilai TEXT NOT NULL,
-  selisih REAL, ci95_bawah REAL, ci95_atas REAL);
+  selisih REAL, ci95_bawah REAL, ci95_atas REAL,
+  jenis_ukuran TEXT NOT NULL CHECK (jenis_ukuran IN ('cakupan', 'mae')), nilai_model REAL NOT NULL, nilai_pembanding REAL NOT NULL,
+  minggu_masuk INTEGER, n INTEGER, p_kupiec REAL);
 """
 BAGIAN_2026 = ["semua", "minggu_parah", "model_utama", "cadangan", "tanpa_minggu_bertanda_type"]
 
@@ -131,6 +133,27 @@ def riwayat_2026(folder, p90):
     return d, siapkan_metrik(t[t.bagian.isin(BAGIAN_2026)], NAMA_UJI, "uji_2026", d)
 
 
+def angka_ukuran(folder, ukuran, nilai, pembanding):
+    """Angka di balik teks ukuran_berhasil.nilai (T4), disalin dari metrik.csv dan uji_cakupan.csv, lalu dicocokkan dengan teksnya.
+    Tidak ada perhitungan baru: cakupan dinilai dengan uji Kupiec yang ditetapkan sebelum uji."""
+    met = pd.read_csv(folder / "metrik.csv").query("bagian == 'semua'").set_index("model")
+    cak = pd.read_csv(folder / "uji_cakupan.csv").set_index("model").loc["SARIMAX_beku"]
+    s = met.loc["SARIMAX_beku"]
+    assert int(s.n) == int(cak.n) and abs(s.coverage - cak.coverage) < 1e-9 and int(s.minggu_masuk_rentang) == int(cak.n - cak.meleset)
+    baris = []
+    for teks, isi, b in zip(ukuran, nilai, pembanding):
+        if pd.isna(b):
+            assert teks.startswith("cakupan")
+            assert isi.startswith(f"{int(s.minggu_masuk_rentang)} dari {int(s.n)} minggu ({s.coverage:.1%})") and isi.endswith(f"p = {cak.p_kupiec:.3f}")
+            baris.append({"jenis_ukuran": "cakupan", "nilai_model": s.coverage, "nilai_pembanding": cak.target,
+                          "minggu_masuk": int(s.minggu_masuk_rentang), "n": int(s.n), "p_kupiec": cak.p_kupiec})
+        else:
+            assert isi == f"{s.MAE:.1f} vs {met.MAE[b]:.1f}"
+            baris.append({"jenis_ukuran": "mae", "nilai_model": s.MAE, "nilai_pembanding": met.MAE[b],
+                          "minggu_masuk": None, "n": None, "p_kupiec": None})
+    return pd.DataFrame(baris, index=ukuran.index).astype({"minggu_masuk": "Int64", "n": "Int64", "p_kupiec": "float"})
+
+
 def pantauan_2026(folder, pantau, d):
     """Salin pantauan cakupan dan ukuran berhasil; pantauan dicocokkan dengan perkiraan SARIMAX yang sama."""
     if not (pantau / "cakupan_bergulir.csv").exists():
@@ -147,6 +170,7 @@ def pantauan_2026(folder, pantau, d):
     for k, s in [("selisih", "selisih_A_minus_B"), ("ci95_bawah", "ci95_bawah"), ("ci95_atas", "ci95_atas")]:
         u[k] = pembanding.map(b[s])
     assert u.selisih.notna().sum() == pembanding.notna().sum() == 2
+    u = pd.concat([u, angka_ukuran(folder, u.ukuran, u.nilai, pembanding)], axis=1)
     u = u.assign(terpenuhi=u.terpenuhi.astype(str).map({"True": 1, "False": 0}), ukuran=u.ukuran.str.replace("naive_minggu_ini", NAIF)
                  .str.replace("LGBM_conformal_beku", LGBM))
     assert u.terpenuhi.notna().all()

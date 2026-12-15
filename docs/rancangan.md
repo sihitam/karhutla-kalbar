@@ -115,7 +115,13 @@ erDiagram
                     text nilai
                     real selisih
                     real ci95_bawah
-                    real ci95_atas }
+                    real ci95_atas
+                    text jenis_ukuran
+                    real nilai_model
+                    real nilai_pembanding
+                    int minggu_masuk
+                    int n
+                    real p_kupiec }
 ```
 
 Definisi lengkap ada di `src/09_siapkan_data_web.py`.
@@ -131,6 +137,10 @@ Definisi lengkap ada di `src/09_siapkan_data_web.py`.
   `masuk_8_terakhir` kosong untuk tujuh minggu pertama. Hanya dipantau; tidak dipakai mengubah model.
 - **`ukuran_berhasil`** (T3): tiga ukuran berhasil uji 2026 dari `hasil/uji_2026/ukuran_berhasil.csv`; untuk dua ukuran MAE,
   selisih dan CI 95% bootstrap dari `uji_bootstrap.csv`. Kedua tabel kosong sebelum uji 2026.
+  Kolom angka (T4): `jenis_ukuran` (`cakupan` atau `mae`), `nilai_model` (cakupan atau MAE SARIMAX), `nilai_pembanding`
+  (target 0,80 atau MAE pembanding), dan khusus baris cakupan `minggu_masuk`, `n`, `p_kupiec`. Semuanya disalin dari
+  `metrik.csv` dan `uji_cakupan.csv`, lalu dicocokkan dengan teks `nilai`. CI cakupan tidak dihitung, karena ukuran itu
+  dinilai dengan uji Kupiec yang ditetapkan sebelum uji.
 - **`info`** berdiri sendiri: ambang siaga, minggu data terakhir, data cuaca yang kosong, sha256 manifes model beku, dan waktu dibuat.
 
 ### 4.2 Hasil uji awal (SQLite: `hasil/karhutla.db`)
@@ -175,11 +185,11 @@ Definisi lengkap ada di `src/03_simpan_basis_data.py`. Kolom `cakupan` bernilai 
 
 ## 5. Rancangan antarmuka (aplikasi web `web/app.py`)
 
-Tiga halaman dengan menu di atas (di HP menjadi menu samping).
+Empat halaman dengan menu di atas (di HP menjadi menu samping).
 
 ```
 +--------------------------------------------------------------+
-| [Minggu depan]  Riwayat  Cara kerja                          |
+| [Minggu depan]  Riwayat  Evaluasi 2026  Cara kerja           |
 +--------------------------------------------------------------+
 | Perkiraan minggu depan (judul berubah bila sudah lewat)      |
 | 29 Des 2025 – 4 Jan 2026        data terakhir 28 Des 2025    |
@@ -187,31 +197,50 @@ Tiga halaman dengan menu di atas (di HP menjadi menu samping).
 | [Tingkat siaga]  [Perkiraan titik panas]  [Rentang 80%]      |
 | Tingkat siaga pada batas atas rentang                        |
 | Model yang dipakai: Utama (dengan cuaca) / Cadangan          |
+| [Batas penggunaan: bukan peringatan resmi, minggu parah,     |
+|  model cadangan, hasil uji 2026; angka dari aplikasi.db]     |
 | Grafik 12 minggu terakhir + perkiraan dan rentangnya         |
 | > Lihat sebagai tabel                                        |
 | Catatan ambang siaga dan wilayah                             |
+| [Unduh perkiraan (CSV)]  cara membuka di Excel               |
 +--------------------------------------------------------------+
 
 +--------------------------------------------------------------+
-|  Minggu depan  [Riwayat]  Cara kerja                         |
+|  Minggu depan  [Riwayat]  Evaluasi 2026  Cara kerja          |
 +--------------------------------------------------------------+
 | Tahun [v]   Minggu [v]          keterangan periode uji       |
+| Bandingkan dengan: (LightGBM conformal) (Sama dengan mg ini) |
 | [Angka asli]  [Perkiraan]  [Rentang 80%]                     |
 | Masuk rentang atau tidak, tingkat siaga, model yang dipakai, |
 | pembanding, tanda bila ada hari tanpa data satelit           |
-| Grafik satu tahun, garis putus-putus = minggu yang dipilih   |
+| Grafik satu tahun: SARIMAX dan pitanya, pembanding sebagai   |
+| garis, segitiga = minggu parah, garis tegak = minggu dipilih |
+| Definisi minggu parah periode ini                            |
+| Tabel MAE dan masuk rentang ketiga model, tahun ini saja     |
 | Uji 2026: pantauan cakupan 8 minggu terakhir (grafik)        |
 | > Lihat sebagai tabel                                        |
+| [Unduh riwayat <tahun> (CSV)]  cara membuka di Excel         |
 +--------------------------------------------------------------+
 
 +--------------------------------------------------------------+
-|  Minggu depan  Riwayat  [Cara kerja]                         |
+|  Minggu depan  Riwayat  [Evaluasi 2026]  Cara kerja          |
++--------------------------------------------------------------+
+| Periode uji, model beku, ukuran ditetapkan sebelum uji       |
+| Tabel ukuran berhasil: status, nilai, selisih, CI 95%        |
+| Ringkasan per model: MAE, masuk rentang, lebar rentang       |
+| Hasil model utama, cadangan, tanpa minggu bertanda           |
+| Kelemahan pada minggu parah, ketepatan tingkat siaga         |
+| (sebelum uji 2026: "belum dijalankan")                       |
++--------------------------------------------------------------+
+
++--------------------------------------------------------------+
+|  Minggu depan  Riwayat  Evaluasi 2026  [Cara kerja]          |
 +--------------------------------------------------------------+
 | Diagram alur: pengumpulan data sampai evaluasi               |
 | Model utama, cadangan, dan tingkat siaga                     |
-| Evaluasi: tabel MAE, masuk rentang, lebar rentang            |
-| Uji 2026: ukuran berhasil, hasil utama/cadangan, tanpa tanda |
+| Evaluasi 2022-2025: tabel MAE, masuk rentang, lebar rentang  |
 | Kelemahan pada minggu parah: tabel dan ketepatan siaga       |
+| Tautan ke halaman Evaluasi 2026                              |
 | Keterbatasan lain, sumber data                               |
 +--------------------------------------------------------------+
 ```

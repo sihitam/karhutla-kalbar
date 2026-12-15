@@ -18,7 +18,10 @@ tidak diperlukan untuk menjalankan model. Untuk membuat tabel itu dari nol, liha
 
 ## Aplikasi web
 
-Tiga halaman: **Minggu depan** (perkiraan, rentang 80%, tingkat siaga, model yang dipakai), **Riwayat**, dan **Cara kerja**.
+Empat halaman: **Minggu depan** (perkiraan, rentang 80%, tingkat siaga, model yang dipakai, batas penggunaan),
+**Riwayat** (perbandingan dengan LightGBM conformal dan "sama dengan minggu ini", penanda minggu parah),
+**Evaluasi 2026** (ukuran berhasil dan metrik per model), dan **Cara kerja**.
+Perkiraan dan riwayat per tahun bisa diunduh sebagai CSV (pemisah koma, desimal titik).
 Aplikasi hanya membaca `hasil/web/aplikasi.db`; tidak melatih atau menjalankan model.
 
 Menjalankan di komputer sendiri:
