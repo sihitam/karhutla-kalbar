@@ -124,6 +124,10 @@ Membuat ulang dari nol:
 2. Hujan: jalankan `gee/hujan_mingguan_chirps3.js` di Google Earth Engine, simpan CSV ke `data/hujan_mingguan_chirps3.csv`.
 3. `python src/01_bangun_tabel_mingguan.py data/mentah_firms/<berkas>.csv`
 
+Tabel uji 2026 (`data/tabel_uji_2026.csv`, 50 minggu 2025-12-29 s.d. 2026-12-13): unduh sesuai `specs/T3.md` bagian 3, lalu
+`python src/10_bangun_tabel_uji_2026.py data/mentah_firms/2026/*.csv`. Hujan dari `gee/hujan_mingguan_uji_2026.js`,
+indeks di `data/mentah_indeks_2026/`. Skrip lama tidak dipakai untuk 2026.
+
 ## Data besar (tidak ikut repositori)
 
 Data mentah titik panas **NASA FIRMS VIIRS NOAA-20, seluruh Indonesia, 2019-2025** (1.126.534 baris, sekitar 91 MB) tidak disertakan

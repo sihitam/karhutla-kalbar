@@ -27,6 +27,7 @@ Status 15 Des 2026: `specs/T2.md` disetujui, dikerjakan, dan ditinjau. **Menungg
 - Perbarui bagian antarmuka dan basis data (ERD) di `docs/rancangan.md`.
 
 ## [ ] T3 Data 2026 dan uji (27 Des 2026)
+Status 15 Des 2026: `specs/T3.md` disetujui. Jadwal diubah ke 50 minggu (sampai 13 Des 2026), data diambil sekali 15 Des. Skrip GEE dan `src/10_bangun_tabel_uji_2026.py` dibuat dan diuji dengan data lama. **Menunggu unduhan pemilik** (spec bagian 3).
 - Pemilik mengunduh FIRMS (perlu akun). Lengkapi minggu 2025-12-29.
 - Jalankan model beku, isi halaman Riwayat.
 - Pantau cakupan beberapa minggu terakhir. Hanya dipantau, tidak dikalibrasi ulang.
