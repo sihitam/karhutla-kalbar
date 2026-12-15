@@ -30,11 +30,12 @@ Aturan di bagian 1 sampai 3 ditulis sebelum uji anomali dijalankan. Rincian lang
 
 | Berkas | Tanggal unduh | sha256 |
 |---|---|---|
-| Niño 3.4 | diisi di T3 | diisi di T3 |
-| IOD (DMI) | diisi di T3 | diisi di T3 |
-| FIRMS | diisi di T3 | diisi di T3 |
-| Hujan CHIRPS v3 | diisi di T3 | diisi di T3 |
-| `data/tabel_uji_2026.csv` | diisi di T3 | diisi di T3 |
+| Niño 3.4 (`data/mentah_indeks_2026/nino34.long.anom.data.txt`, sampai Okt 2026) | 15 Des 2026 | `beccdf74fddde5f64cb0291912d765a3da2512d85f0700ce04d9320ca63e8454` |
+| IOD (`data/mentah_indeks_2026/dmi.had.long.data.txt`, versi 26 Okt 2026, sampai Jul 2026; lihat bagian 9) | disalin 15 Des 2026 | `e243536c69444c7348fa6ea26ec39dec20094bdcac2436284348909826f804c2` |
+| FIRMS arsip (`fire_archive_J1V-C2_864756.csv`, 2025-12-29 s.d. 2026-08-31) | 15 Des 2026 | `05dd5007826d9bab80e67c544fd8b48024efea358c8352e7b5a971844ff37ebd` |
+| FIRMS NRT (`fire_nrt_J1V-C2_864756.csv`, 2026-09-01 s.d. 2026-12-13) | 15 Des 2026 | `39d651532439766a530f1cb36e0c21e31ae20ab6ce7c8dc0d2d5a6ae6979e4a8` |
+| Hujan CHIRPS v3 (`data/hujan_mingguan_uji_2026.csv`, sampai 2026-10-31) | 15 Des 2026 | `2f1c21d6b88b2639088ec52efe6cde4888b330a507e1fb4dd02dacbcceea6c07` |
+| `data/tabel_uji_2026.csv` (skrip 10) | 15 Des 2026 | `59d77d4968146f8191333fc6b601ed3b469d61a62ce9f1595b55ba1b1fd23f04` |
 
 ## 4. Hasil uji anomali
 
@@ -174,3 +175,9 @@ Ditulis sebelum satu pun data 2026 diunduh. Rincian: `specs/T3.md`. Aturan di ba
   minggu target 2026-11-02 sampai 2026-12-07 (6 minggu), ditambah minggu yang indeksnya belum terbit. Jumlah pastinya dicatat setelah unduh.
   Ini menjawab `[VERIFIKASI]` jadwal terbit CHIRPS di bagian 7.
 - **Batas uji Kupiec untuk 50 minggu:** lolos bila 35 sampai 45 minggu masuk rentang (70% sampai 90%). Menggantikan angka 51 minggu di bagian 2; daya ujinya tetap lemah.
+- **Penyimpangan IOD (dicatat 15 Des 2026, sebelum skrip 10 dan uji dijalankan).** Berkas DMI yang diunduh 15 Des 2026 ternyata versi lebih lama
+  ("Created" 25 Jul 2026, data sampai Mei 2026) daripada berkas yang sudah ada di `data/mentah_indeks/` ("Created Mon Oct 26 11:34:10 MDT 2026", sampai Jul 2026).
+  Atas keputusan pemilik, dipakai **versi 26 Okt**, disalin tanpa perubahan ke `data/mentah_indeks_2026/dmi.had.long.data.txt`
+  (sha256 `e243536c69444c7348fa6ea26ec39dec20094bdcac2436284348909826f804c2`, sama dengan berkas di `data/mentah_indeks/`).
+  Unduhan versi 25 Jul tidak disimpan, jadi sha256-nya tidak tercatat. Artinya IOD praktis tidak diperbarui pada 15 Des;
+  minggu target yang butuh IOD sesudah Juli 2026 memakai cadangan. Niño 3.4 diunduh baru (sampai Okt 2026).
