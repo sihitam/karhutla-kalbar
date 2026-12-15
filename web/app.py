@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 
 DB = Path(os.environ.get("KARHUTLA_DB") or Path(__file__).resolve().parents[1] / "hasil/web/aplikasi.db")
-SARIMAX, NAIF = "SARIMAX", "Sama dengan minggu ini"
+SARIMAX, LGBM, NAIF = "SARIMAX", "LightGBM conformal", "Sama dengan minggu ini"
 BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 TANDA = {"Rendah": "🟢", "Sedang": "🟡", "Tinggi": "🔴"}
 NAMA_MODEL = {"utama": "Utama (dengan cuaca)", "cadangan": "Cadangan (tanpa cuaca)"}
@@ -26,10 +26,14 @@ ASLI, PERKIRAAN = "Angka asli", "Perkiraan, rentang 80%"
 def muat(path, waktu_ubah):
     c = sqlite3.connect(f"{Path(path).as_uri()}?mode=ro", uri=True)
     try:
+        ada = set(pd.read_sql("SELECT name FROM sqlite_master WHERE type = 'table'", c).name)
         t = {n: pd.read_sql(f"SELECT * FROM {n}", c) for n in ("minggu", "perkiraan", "metrik", "info")}
+        for n in ("pantau_cakupan", "ukuran_berhasil"):        # terisi setelah uji 2026 (T3)
+            t[n] = pd.read_sql(f"SELECT * FROM {n}", c) if n in ada else pd.DataFrame()
     finally:
         c.close()
-    return t["minggu"], t["perkiraan"], t["metrik"], dict(zip(t["info"].kunci, t["info"].nilai))
+    return (t["minggu"], t["perkiraan"], t["metrik"], dict(zip(t["info"].kunci, t["info"].nilai)),
+            t["pantau_cakupan"], t["ukuran_berhasil"])
 
 
 def tanggal(unix, hari=0):
@@ -175,12 +179,38 @@ def riwayat():
     st.write(f"Angka asli masuk rentang pada **{kena} dari {len(g)} minggu**. Garis putus-putus menandai minggu yang dipilih.")
     h = g.rename(columns={"minggu_target": "minggu", "nilai_asli": "nilai"})
     grafik(h[["minggu", "nilai"]], h[["minggu", "perkiraan", "batas_bawah", "batas_atas"]], dipilih=pilih)
+    if kelompok == "Uji 2026" and len(pantau):
+        pantauan_cakupan()
     with st.expander("Lihat sebagai tabel"):
         st.dataframe(pd.DataFrame({
             "Minggu": g.minggu_target.map(rentang_minggu), "Angka asli": g.nilai_asli.map(angka), "Perkiraan": g.perkiraan.map(angka),
             "Rentang 80%": [f"{angka(l)} sampai {angka(u)}" for l, u in zip(g.batas_bawah, g.batas_atas)],
             "Siaga perkiraan": g.siaga_perkiraan, "Siaga batas atas": g.siaga_batas_atas, "Siaga sebenarnya": g.siaga_aktual,
             "Model": g.model_dipakai}), hide_index=True)
+
+
+def pantauan_cakupan():
+    """Cakupan bergulir 8 minggu dari tabel pantau_cakupan. Hanya dipantau, model tidak dikalibrasi ulang."""
+    st.subheader("Pantauan cakupan, 8 minggu terakhir")
+    p = pantau.sort_values("minggu_target")
+    akhir, kuartal = p.iloc[-1], p.tail(13)
+    st.write(f"Pada 8 minggu terakhir, angka asli masuk rentang pada **{int(akhir.masuk_8_terakhir)} dari 8 minggu**; "
+             f"pada 13 minggu terakhir **{kuartal.masuk.sum()} dari 13** ({kuartal.meleset_atas.sum()} di atas batas atas, "
+             f"{kuartal.meleset_bawah.sum()} di bawah batas bawah). Targetnya sekitar 80%, garis putus-putus.")
+    d = p[p.masuk_8_terakhir.notna()].assign(t=lambda x: pd.to_datetime(x.minggu_target, unit="s", utc=True),
+                                             Minggu=lambda x: x.minggu_target.map(rentang_minggu),
+                                             Model=lambda x: x.model_dipakai.map(NAMA_MODEL),
+                                             Masuk=lambda x: x.masuk_8_terakhir.astype(int).astype(str) + " dari 8")
+    nama_bulan = f"{BULAN}[utcmonth(datum.value)]"
+    x = alt.X("t:T", title=None, scale=alt.Scale(type="utc"), axis=alt.Axis(labelExpr=nama_bulan, tickCount="month", grid=False))
+    y = alt.Y("masuk_8_terakhir:Q", title="Masuk rentang dari 8 minggu", scale=alt.Scale(domain=[0, 8]), axis=alt.Axis(tickCount=4))
+    garis = alt.Chart(d).mark_line(strokeWidth=2, color="#8a94a3").encode(x=x, y=y)
+    titik = alt.Chart(d).mark_point(size=60, filled=True).encode(
+        x=x, y=y, color=alt.Color("Model:N", scale=alt.Scale(domain=list(NAMA_MODEL.values()), range=["#2a78d6", "#eb6834"]),
+                                  legend=alt.Legend(title=None, orient="top")), tooltip=["Minggu", "Masuk", "Model"])
+    target = alt.Chart(pd.DataFrame({"y": [6.4]})).mark_rule(strokeDash=[4, 4], color="#8a94a3").encode(y="y:Q")
+    st.altair_chart(alt.layer(target, garis, titik).properties(height=220), width="stretch")
+    st.caption("Hanya dipantau. Model tidak dikalibrasi ulang walaupun cakupannya turun. Tujuh minggu pertama tidak punya 8 minggu sebelumnya.")
 
 
 ALUR = """digraph {
@@ -222,6 +252,11 @@ def cara_kerja():
         "- Dalam data 2019-2025, musim kebakaran yang parah hanya 2019 dan 2023. Yang masuk evaluasi 2022-2025 hanya 2023.\n"
         "- Data hujan dan IOD bisa terlambat terbit. Bila itu terjadi, yang dipakai model cadangan.\n"
         "- Titik panas adalah deteksi satelit, bukan jumlah kebakaran yang sudah diperiksa di lapangan.")
+    tahun = minggu.minggu_mulai.map(lambda u: datetime.fromtimestamp(u, timezone.utc).year)
+    lama, baru = minggu.titik_panas[tahun <= 2025], minggu.titik_panas[tahun >= 2026]
+    if len(baru) and baru.max() > lama.max():
+        st.markdown(f"- Minggu terparah 2026 ({angka(baru.max())} titik) melebihi minggu terparah data latih ({angka(lama.max())}). "
+                    "Model belum pernah melihat kebakaran sebesar itu.")
     st.subheader("Sumber data")
     st.markdown("NASA FIRMS (VIIRS NOAA-20), CHIRPS v3 (UCSB Climate Hazards Center), Niño 3.4 dan Dipole Mode Index (NOAA PSL). "
                 "Kode: [github.com/sihitam/karhutla-kalbar](https://github.com/sihitam/karhutla-kalbar).")
@@ -246,12 +281,40 @@ def evaluasi(judul, t, d, periode):
     else:
         st.caption("Uji mundur dengan model yang sudah dibekukan; minggu yang data cuacanya kosong memakai model cadangan. " + CUACA_BELAKANGAN)
 
+    if periode == "uji_2026":
+        rincian_2026(t)
     q = d[d.minggu_parah == 1]
     if len(q):
         minggu_parah(t, q, periode)
     else:
         st.write("Tidak ada minggu parah pada periode ini.")
     ketepatan_siaga(d, periode)
+
+
+def rincian_2026(t):
+    if len(ukuran):
+        st.markdown("**Ukuran berhasil yang ditetapkan sebelum uji**")
+        baris = []
+        for r in ukuran.itertuples():
+            teks = f"- {'✅' if r.terpenuhi else '❌'} {r.ukuran}: {r.nilai}"
+            if pd.notna(r.selisih):
+                pasti = not (r.ci95_bawah <= 0 <= r.ci95_atas)
+                teks += (f". Selisih {angka(r.selisih, 1)}, CI 95% {angka(r.ci95_bawah, 1)} sampai {angka(r.ci95_atas, 1)}"
+                         + ("" if pasti else ", **memuat nol: tidak pasti**"))
+            baris.append(teks)
+        st.markdown("\n".join(baris))
+    st.caption("Uji Kupiec dengan 50 minggu daya ujinya lemah: 35 sampai 45 minggu masuk rentang semuanya lolos, "
+               "jadi lolos pun tidak membuktikan cakupannya 80%.")
+    for bagian, judul in [("model_utama", "Minggu dengan model utama (cuaca lengkap)"),
+                          ("cadangan", "Minggu dengan model cadangan (data cuaca belum terbit)"),
+                          ("tanpa_minggu_bertanda_type", "Tanpa minggu yang memuat titik tanpa keterangan jenis")]:
+        b = t[t.bagian == bagian]
+        if len(b):
+            st.markdown(f"**{judul}**")
+            tabel_metrik(b)
+    st.caption("Pada minggu cadangan, LightGBM conformal pembanding juga memakai versi tanpa cuaca. Titik FIRMS sejak 1 September 2026 "
+               "(minggu mulai 31 Agustus) adalah data cepat (near real time) tanpa keterangan jenis, jadi semuanya dihitung. "
+               "Data latih hanya menghitung titik yang diduga kebakaran vegetasi.")
 
 
 def minggu_parah(t, q, periode):
@@ -295,7 +358,7 @@ st.set_page_config(page_title="Titik Panas Kalimantan Barat", page_icon="🔥", 
 if not DB.exists():
     st.error("Data aplikasi belum ada. Jalankan `python src/09_siapkan_data_web.py` lebih dulu.")
     st.stop()
-minggu, perkiraan, metrik, info = muat(str(DB), DB.stat().st_mtime)
+minggu, perkiraan, metrik, info, pantau, ukuran = muat(str(DB), DB.stat().st_mtime)
 # titik panas selalu bilangan bulat: ambang 241,75 ditulis "sampai 241", karena 242 sudah tingkat berikutnya
 p75, p90 = float(info["ambang_p75"]), float(info["ambang_p90"])
 st.navigation([st.Page(minggu_depan, title="Minggu depan", icon="📅", default=True),

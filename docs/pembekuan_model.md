@@ -1,6 +1,6 @@
 # Pembekuan model
 
-Status: **model dibekukan 15 Des 2026**, belum di-commit. Titik panas 2026 belum diunduh; hujan 2026 hanya 1-4 Jan (lihat bagian 7).
+Status: **model dibekukan 15 Des 2026** (commit `2cff2f3`). Data 2026 diunduh 15 Des 2026 dan di-commit (`a1a355e`) sebelum uji; uji 2026 dijalankan sekali (bagian 10).
 Aturan di bagian 1 sampai 3 ditulis sebelum uji anomali dijalankan. Rincian langkah: `specs/T1.md`.
 
 ## 1. Aturan yang ditetapkan sebelum hasil terlihat
@@ -172,7 +172,7 @@ Ditulis sebelum satu pun data 2026 diunduh. Rincian: `specs/T3.md`. Aturan di ba
 - **Data tidak ditambah setelah hasil terlihat.** CHIRPS yang terbit sesudah 15 Des, FIRMS sesudah 13 Des, dan indeks bulan berikutnya tidak dimasukkan.
 - **CHIRPS v3 DAILY_RNL tersedia sampai 2026-10-31** (katalog Earth Engine dan server CHC, diperiksa 15 Des 2026; produk final terbit sekali sebulan,
   biasanya pekan ketiga bulan berikutnya). Hujan dipotong di tanggal itu. Minggu tanpa hujan lengkap memakai **model cadangan**, sesuai bagian 1:
-  minggu target 2026-11-02 sampai 2026-12-07 (6 minggu), ditambah minggu yang indeksnya belum terbit. Jumlah pastinya dicatat setelah unduh.
+  minggu target 2026-11-02 sampai 2026-12-07 (6 minggu), ditambah minggu yang indeksnya belum terbit. Jumlah pastinya dicatat setelah unduh: **10 minggu** (hujan 6, IOD 4: target 2026-10-05 s.d. 10-26), utama 40.
   Ini menjawab `[VERIFIKASI]` jadwal terbit CHIRPS di bagian 7.
 - **Batas uji Kupiec untuk 50 minggu:** lolos bila 35 sampai 45 minggu masuk rentang (70% sampai 90%). Menggantikan angka 51 minggu di bagian 2; daya ujinya tetap lemah.
 - **Penyimpangan IOD (dicatat 15 Des 2026, sebelum skrip 10 dan uji dijalankan).** Berkas DMI yang diunduh 15 Des 2026 ternyata versi lebih lama
@@ -181,3 +181,14 @@ Ditulis sebelum satu pun data 2026 diunduh. Rincian: `specs/T3.md`. Aturan di ba
   (sha256 `e243536c69444c7348fa6ea26ec39dec20094bdcac2436284348909826f804c2`, sama dengan berkas di `data/mentah_indeks/`).
   Unduhan versi 25 Jul tidak disimpan, jadi sha256-nya tidak tercatat. Artinya IOD praktis tidak diperbarui pada 15 Des;
   minggu target yang butuh IOD sesudah Juli 2026 memakai cadangan. Niño 3.4 diunduh baru (sampai Okt 2026).
+
+## 10. Hasil uji 2026 (15 Des 2026)
+
+Dijalankan sekali setelah commit `a1a355e`: `python src/08_uji_beku.py --data-sampai 2026-12-13`. Sumber `hasil/uji_2026/`, rincian `specs/T3.md` bagian 11.
+Tidak ada model, ambang, atau data yang diubah setelah hasil terlihat. PERINGATAN minggu 2025-12-29 (tetap 0) diperiksa: tidak ada titik di kotak minggu itu.
+
+- **Cakupan: tidak terpenuhi.** 34 dari 50 minggu (68,0%), lebar rata-rata 4.274; Kupiec p = 0,046.
+- **MAE terhadap "sama dengan minggu ini": tidak terpenuhi.** 3.126 lawan 1.777; selisih +1.350, CI 95% +13 sampai +3.652.
+- **MAE terhadap LightGBM conformal:** 3.126 lawan 3.239, selisih −113, CI 95% −406 sampai +68. Lebih kecil menurut angka, tetapi tidak pasti.
+- Utama 27 dari 40 minggu masuk rentang, cadangan 7 dari 10. Minggu parah (> 1.346,6): 5 dari 14, perkiraan terlalu rendah pada 14 dari 14.
+- 2026 tahun ekstrem: 197.047 titik dalam 50 minggu, minggu terparah 26.050 (data latih: 24.213 pada 2019).

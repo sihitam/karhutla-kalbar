@@ -73,6 +73,7 @@ dengan harga rentang yang jauh lebih lebar.
 erDiagram
   minggu    |o--o{ perkiraan : "minggu_mulai = minggu_target"
   perkiraan }o--o{ metrik    : "jenis = periode, model"
+  perkiraan |o--o| pantau_cakupan : "minggu_target (uji_2026, SARIMAX)"
   minggu { int minggu_mulai PK "Unix timestamp, UTC"
            int titik_panas
            int hari_kosong
@@ -102,6 +103,19 @@ erDiagram
            real lebar_rata2 }
   info { text kunci PK
          text nilai }
+  pantau_cakupan { int minggu_target PK "Unix timestamp, UTC"
+                   text model_dipakai
+                   int masuk
+                   int meleset_atas
+                   int meleset_bawah
+                   int masuk_8_terakhir
+                   real cakupan_8_terakhir }
+  ukuran_berhasil { text ukuran PK
+                    int terpenuhi
+                    text nilai
+                    real selisih
+                    real ci95_bawah
+                    real ci95_atas }
 ```
 
 Definisi lengkap ada di `src/09_siapkan_data_web.py`.
@@ -111,7 +125,12 @@ Definisi lengkap ada di `src/09_siapkan_data_web.py`.
 - **`jenis`:** `minggu_depan` (satu baris, `nilai_asli` kosong), `uji_2022_2025`, dan `uji_2026` (terisi setelah T3).
 - **`model_dipakai`:** `utama` atau `cadangan`; kosong untuk model pembanding.
 - **Hubungan antar tabel** tidak dipasang sebagai kunci asing, karena minggu yang diperkirakan belum punya baris di `minggu`.
-- **`metrik`** merangkum banyak baris `perkiraan`; `bagian` bernilai `semua` atau `minggu_parah`.
+- **`metrik`** merangkum banyak baris `perkiraan`; `bagian` bernilai `semua` atau `minggu_parah`, dan untuk `uji_2026` juga
+  `model_utama`, `cadangan`, dan `tanpa_minggu_bertanda_type`.
+- **`pantau_cakupan`** (T3): satu baris per minggu uji 2026 untuk model SARIMAX gabungan, disalin dari `hasil/uji_2026_pantau/`.
+  `masuk_8_terakhir` kosong untuk tujuh minggu pertama. Hanya dipantau; tidak dipakai mengubah model.
+- **`ukuran_berhasil`** (T3): tiga ukuran berhasil uji 2026 dari `hasil/uji_2026/ukuran_berhasil.csv`; untuk dua ukuran MAE,
+  selisih dan CI 95% bootstrap dari `uji_bootstrap.csv`. Kedua tabel kosong sebelum uji 2026.
 - **`info`** berdiri sendiri: ambang siaga, minggu data terakhir, data cuaca yang kosong, sha256 manifes model beku, dan waktu dibuat.
 
 ### 4.2 Hasil uji awal (SQLite: `hasil/karhutla.db`)
@@ -181,6 +200,7 @@ Tiga halaman dengan menu di atas (di HP menjadi menu samping).
 | Masuk rentang atau tidak, tingkat siaga, model yang dipakai, |
 | pembanding, tanda bila ada hari tanpa data satelit           |
 | Grafik satu tahun, garis putus-putus = minggu yang dipilih   |
+| Uji 2026: pantauan cakupan 8 minggu terakhir (grafik)        |
 | > Lihat sebagai tabel                                        |
 +--------------------------------------------------------------+
 
@@ -190,6 +210,7 @@ Tiga halaman dengan menu di atas (di HP menjadi menu samping).
 | Diagram alur: pengumpulan data sampai evaluasi               |
 | Model utama, cadangan, dan tingkat siaga                     |
 | Evaluasi: tabel MAE, masuk rentang, lebar rentang            |
+| Uji 2026: ukuran berhasil, hasil utama/cadangan, tanpa tanda |
 | Kelemahan pada minggu parah: tabel dan ketepatan siaga       |
 | Keterbatasan lain, sumber data                               |
 +--------------------------------------------------------------+

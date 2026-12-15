@@ -1,7 +1,8 @@
 """Siapkan data aplikasi web dari model beku. Tidak ada pelatihan, penyetelan, atau pengubahan ambang.
 
 Masukan : hasil/beku/, hasil/anomali/ (uji bergulir 2022-2025), data/tabel_mingguan.csv.
-          Bila hasil/uji_2026/ sudah ada (T3), minggu 2026 ikut masuk dan "minggu depan" maju.
+          Bila hasil/uji_2026/ sudah ada (T3), minggu 2026 ikut masuk dan "minggu depan" maju; pantauan cakupan
+          (hasil/uji_2026_pantau/, src/11_pantau_cakupan.py) dan ukuran berhasil ikut disalin.
 Keluaran: hasil/web/aplikasi.db, satu-satunya berkas yang dibaca web/app.py. Dibuat ulang setiap kali dijalankan.
 
 minggu_mulai dan minggu_target disimpan sebagai Unix timestamp (detik, UTC): Senin 00.00 UTC.
@@ -43,7 +44,14 @@ CREATE TABLE metrik (
   n INTEGER NOT NULL, mae REAL NOT NULL, cakupan REAL, minggu_masuk_rentang INTEGER, lebar_rata2 REAL,
   PRIMARY KEY (periode, bagian, model));
 CREATE TABLE info (kunci TEXT PRIMARY KEY, nilai TEXT NOT NULL);
+CREATE TABLE pantau_cakupan (
+  minggu_target INTEGER PRIMARY KEY, model_dipakai TEXT NOT NULL CHECK (model_dipakai IN ('utama', 'cadangan')),
+  masuk INTEGER NOT NULL, meleset_atas INTEGER NOT NULL, meleset_bawah INTEGER NOT NULL,
+  masuk_8_terakhir INTEGER, cakupan_8_terakhir REAL);
+CREATE TABLE ukuran_berhasil (ukuran TEXT PRIMARY KEY, terpenuhi INTEGER NOT NULL, nilai TEXT NOT NULL,
+  selisih REAL, ci95_bawah REAL, ci95_atas REAL);
 """
+BAGIAN_2026 = ["semua", "minggu_parah", "model_utama", "cadangan", "tanpa_minggu_bertanda_type"]
 
 
 def muat_skrip(nama):
@@ -92,6 +100,9 @@ def siapkan_metrik(tabel, nama, periode, pred):
     t = tabel[tabel.model.isin(nama)].assign(model=lambda x: x.model.map(nama), periode=periode)
     d = pred[pred.lo.notna()].assign(kena=lambda x: (x.y >= x.lo) & (x.y <= x.hi))
     bagian = {"semua": d, "minggu_parah": d[d.minggu_parah == 1]}
+    if "fitur_cuaca" in d:                                        # uji 2026: definisi sama dengan 08_uji_beku.py
+        bagian |= {"model_utama": d[d.fitur_cuaca == "lengkap"], "cadangan": d[d.fitur_cuaca == "kosong"],
+                   "tanpa_minggu_bertanda_type": d[d.tanpa_type == 0]}
     t["minggu_masuk_rentang"] = [bagian[r.bagian].query("model == @r.model").kena.sum() if pd.notna(r.coverage) else None
                                  for r in t.itertuples()]
     ada = t.coverage.notna()
@@ -117,10 +128,32 @@ def riwayat_2026(folder, p90):
     d["minggu_parah"] = (d.y > p90).astype(int)                   # definisi yang sama dengan 08_uji_beku.py
     d["model_dipakai"] = np.where(d.model == SARIMAX, np.where(d.fitur_cuaca == "kosong", "cadangan", "utama"), None)
     t = pd.read_csv(folder / "metrik.csv")
-    return d, siapkan_metrik(t[t.bagian.isin(["semua", "minggu_parah"])], NAMA_UJI, "uji_2026", d)
+    return d, siapkan_metrik(t[t.bagian.isin(BAGIAN_2026)], NAMA_UJI, "uji_2026", d)
 
 
-def main(folder, uji, data_baru, keluar):
+def pantauan_2026(folder, pantau, d):
+    """Salin pantauan cakupan dan ukuran berhasil; pantauan dicocokkan dengan perkiraan SARIMAX yang sama."""
+    if not (pantau / "cakupan_bergulir.csv").exists():
+        sys.exit(f"BERHENTI: {pantau} belum ada. Jalankan src/11_pantau_cakupan.py lebih dulu.")
+    c = pd.read_csv(pantau / "cakupan_bergulir.csv", parse_dates=["minggu_target"])
+    s = d[d.model == SARIMAX].sort_values("minggu_target")
+    assert list(c.minggu_target) == list(s.minggu_target) and list(c.model_dipakai) == list(s.model_dipakai)
+    assert (c.masuk == ((s.y >= s.lo) & (s.y <= s.hi)).astype(int).values).all()
+    c = c.assign(minggu_target=unix(c.minggu_target))[["minggu_target", "model_dipakai", "masuk", "meleset_atas", "meleset_bawah",
+                                                       "masuk_8_terakhir", "cakupan_8_terakhir"]]
+    u = pd.read_csv(folder / "ukuran_berhasil.csv")
+    b = pd.read_csv(folder / "uji_bootstrap.csv").query("model_A == 'SARIMAX_beku' and ukuran == 'MAE'").set_index("model_B")
+    pembanding = u.ukuran.str.extract(r"^MAE lebih kecil daripada (\S+)$")[0]      # CI bootstrap selisih MAE (pembekuan bagian 2)
+    for k, s in [("selisih", "selisih_A_minus_B"), ("ci95_bawah", "ci95_bawah"), ("ci95_atas", "ci95_atas")]:
+        u[k] = pembanding.map(b[s])
+    assert u.selisih.notna().sum() == pembanding.notna().sum() == 2
+    u = u.assign(terpenuhi=u.terpenuhi.astype(str).map({"True": 1, "False": 0}), ukuran=u.ukuran.str.replace("naive_minggu_ini", NAIF)
+                 .str.replace("LGBM_conformal_beku", LGBM))
+    assert u.terpenuhi.notna().all()
+    return c, u
+
+
+def main(folder, uji, pantau, data_baru, keluar):
     s8, p5 = muat_skrip("08_uji_beku"), muat_skrip("05_pengujian")
     s8.periksa_sha(folder)
     m = json.loads((folder / "model_beku.json").read_text(encoding="utf-8"))
@@ -128,6 +161,7 @@ def main(folder, uji, data_baru, keluar):
         if p != "python" and version(p) != v:
             print(f"PERINGATAN: {p} {version(p)}, saat dibekukan {v}")
     ambang, batas = m["ambang_siaga"], pd.Timestamp(m["data_latih"]["minggu_target_akhir"])
+    tambahan = None
 
     d, metrik = riwayat_2022_2025(p5)
     perkiraan, metrik = [lengkapi(d, "uji_2022_2025", ambang)], [metrik]
@@ -141,6 +175,7 @@ def main(folder, uji, data_baru, keluar):
             s8.berhenti(f"{uji} tidak berasal dari {data_baru.name} dan model beku ini. Jalankan ulang 08_uji_beku.py.")
         gabungan, _ = s8.muat_gabungan(batas, data_baru, pd.Timestamp(info["data_firms_lengkap_sampai"]))
         d, t = riwayat_2026(uji, ambang["p90"])
+        tambahan = pantauan_2026(uji, pantau, d)
         perkiraan.append(lengkapi(d, "uji_2026", ambang)); metrik.append(t)
     elif data_baru.exists():
         s8.berhenti(f"{data_baru.name} ada tetapi {uji} belum ada. Jalankan 08_uji_beku.py lebih dulu.")
@@ -159,10 +194,11 @@ def main(folder, uji, data_baru, keluar):
     c = sqlite3.connect(sementara)
     c.executescript(SKEMA)
     for nama, t in [("minggu", minggu.assign(minggu_mulai=unix(minggu.minggu_mulai))), *(("perkiraan", p) for p in perkiraan),
-                    *(("metrik", t) for t in metrik), ("info", pd.DataFrame(info.items(), columns=["kunci", "nilai"]).astype(str))]:
+                    *(("metrik", t) for t in metrik), ("info", pd.DataFrame(info.items(), columns=["kunci", "nilai"]).astype(str)),
+                    *(zip(("pantau_cakupan", "ukuran_berhasil"), tambahan) if tambahan else [])]:
         t.to_sql(nama, c, if_exists="append", index=False)
     c.commit()
-    for tb in ("minggu", "perkiraan", "metrik", "info"):
+    for tb in ("minggu", "perkiraan", "metrik", "info", "pantau_cakupan", "ukuran_berhasil"):
         print(tb, c.execute(f"SELECT COUNT(*) FROM {tb}").fetchone()[0])
     c.close()
     sementara.replace(keluar / "aplikasi.db")
@@ -173,6 +209,7 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--beku", dest="folder", type=Path, default=ROOT / "hasil/beku")
     a.add_argument("--uji", type=Path, default=ROOT / "hasil/uji_2026")
+    a.add_argument("--pantau", type=Path, default=ROOT / "hasil/uji_2026_pantau")
     a.add_argument("--data-baru", type=Path, default=ROOT / "data/tabel_uji_2026.csv")
     a.add_argument("--keluar", type=Path, default=ROOT / "hasil/web")
     main(**vars(a.parse_args()))
